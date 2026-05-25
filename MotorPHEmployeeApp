@@ -1,0 +1,236 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+public class MotorPHEmployeeApp extends JFrame implements ActionListener {
+
+    // Components
+    private final JTextField employeeNumberField;
+    private final JTextField employeeNameField;
+    private final JTextField payCoverageField;
+
+    private final JButton submitButton;
+    private final JButton clearButton;
+    private final JButton exitButton;
+
+    public MotorPHEmployeeApp() {
+
+        // Frame settings
+        setTitle("MotorPH Employee App");
+        setSize(550, 350);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setResizable(false);
+
+        // Main Panel
+        JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
+        mainPanel.setBackground(new Color(240, 248, 255));
+        mainPanel.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
+
+        // Title
+        JLabel titleLabel = new JLabel("MotorPH Employee Information");
+        titleLabel.setHorizontalAlignment(JLabel.CENTER);
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 22));
+
+        mainPanel.add(titleLabel, BorderLayout.NORTH);
+
+        // Form Panel
+        JPanel formPanel = new JPanel(new GridBagLayout());
+        formPanel.setBackground(new Color(240, 248, 255));
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(10, 10, 10, 10);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+
+        Font labelFont = new Font("Arial", Font.BOLD, 14);
+
+        // Employee Number
+        JLabel employeeNumberLabel = new JLabel("Employee Number:");
+        employeeNumberLabel.setFont(labelFont);
+
+        employeeNumberField = new JTextField(20);
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        formPanel.add(employeeNumberLabel, gbc);
+
+        gbc.gridx = 1;
+        formPanel.add(employeeNumberField, gbc);
+
+        // Employee Name
+        JLabel employeeNameLabel = new JLabel("Employee Name:");
+        employeeNameLabel.setFont(labelFont);
+
+        employeeNameField = new JTextField(20);
+
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        formPanel.add(employeeNameLabel, gbc);
+
+        gbc.gridx = 1;
+        formPanel.add(employeeNameField, gbc);
+
+        // Pay Coverage
+        JLabel payCoverageLabel = new JLabel("Pay Coverage:");
+        payCoverageLabel.setFont(labelFont);
+
+        payCoverageField = new JTextField(20);
+
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        formPanel.add(payCoverageLabel, gbc);
+
+        gbc.gridx = 1;
+        formPanel.add(payCoverageField, gbc);
+
+        mainPanel.add(formPanel, BorderLayout.CENTER);
+
+        // Button Panel
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
+        buttonPanel.setBackground(new Color(240, 248, 255));
+
+        submitButton = new JButton("Submit");
+        clearButton = new JButton("Clear");
+        exitButton = new JButton("Exit");
+
+        // Button styling
+        Font buttonFont = new Font("Arial", Font.BOLD, 13);
+
+        submitButton.setFont(buttonFont);
+        clearButton.setFont(buttonFont);
+        exitButton.setFont(buttonFont);
+
+        submitButton.setFocusPainted(false);
+        clearButton.setFocusPainted(false);
+        exitButton.setFocusPainted(false);
+
+        submitButton.addActionListener(this);
+        clearButton.addActionListener(this);
+        exitButton.addActionListener(this);
+
+        buttonPanel.add(submitButton);
+        buttonPanel.add(clearButton);
+        buttonPanel.add(exitButton);
+
+        mainPanel.add(buttonPanel, BorderLayout.SOUTH);
+
+        add(mainPanel);
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+
+        try {
+
+            // Submit Button
+            if (e.getSource() == submitButton) {
+
+                String employeeNumber = employeeNumberField.getText().trim();
+                String employeeName = employeeNameField.getText().trim();
+                String payCoverage = payCoverageField.getText().trim();
+
+                // Empty field validation
+                if (employeeNumber.isEmpty()
+                        || employeeName.isEmpty()
+                        || payCoverage.isEmpty()) {
+
+                    throw new IllegalArgumentException(
+                            "Please complete all fields."
+                    );
+                }
+
+                // Employee Number validation
+                if (!employeeNumber.matches("\\d+")) {
+                    throw new NumberFormatException(
+                            "Employee Number must contain numbers only."
+                    );
+                }
+
+                // Employee Name validation
+                if (employeeName.length() < 3) {
+                    throw new IllegalArgumentException(
+                            "Employee Name must be at least 3 characters."
+                    );
+                }
+
+                // Pay Coverage validation
+                if (payCoverage.length() < 3) {
+                    throw new IllegalArgumentException(
+                            "Please enter a valid Pay Coverage."
+                    );
+                }
+
+                // Success Message
+                JOptionPane.showMessageDialog(
+                        this,
+                        """
+                        Employee Information Submitted Successfully!
+                        
+                        Employee Number: """ + employeeNumber
+                                + "\nEmployee Name: " + employeeName
+                                + "\nPay Coverage: " + payCoverage,
+                        "Submission Successful",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+            }
+
+            // Clear Button
+            else if (e.getSource() == clearButton) {
+
+                employeeNumberField.setText("");
+                employeeNameField.setText("");
+                payCoverageField.setText("");
+
+                employeeNumberField.requestFocus();
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "All fields have been cleared.",
+                        "Clear Successful",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+            }
+
+            // Exit Button
+            else if (e.getSource() == exitButton) {
+
+                int confirm = JOptionPane.showConfirmDialog(
+                        this,
+                        "Are you sure you want to exit?",
+                        "Exit Confirmation",
+                        JOptionPane.YES_NO_OPTION
+                );
+
+                if (confirm == JOptionPane.YES_OPTION) {
+                    dispose();
+                }
+            }
+
+        } catch (IllegalArgumentException ex) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    ex.getMessage(),
+                    "Input Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+
+        } catch (HeadlessException ex) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Unexpected Error: " + ex.getMessage(),
+                    "System Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    public static void main(String[] args) {
+
+        SwingUtilities.invokeLater(() -> {
+            new MotorPHEmployeeApp().setVisible(true);
+        });
+    }
+}
